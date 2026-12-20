@@ -1,10 +1,11 @@
+
 name: Indian Roads Android Build
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
 
@@ -12,18 +13,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build Unity project
+      - name: Extract Unity project archive
+        run: unzip -o IndianRoads_Initial_Unity_Project.zip -d .
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Build Android APK with Unity
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          projectPath: .
           targetPlatform: Android
-          androidAppBundle: false
+          unityVersion: auto
+          buildMethod: IndianRoads.Editor.AndroidBuild.Build
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: IndianRoads-Android
-          path: build/Android/*.apk
+          name: IndianRoads-Android-APK
+          path: build/Android/IndianRoads.apk
+          if-no-files-found: error
