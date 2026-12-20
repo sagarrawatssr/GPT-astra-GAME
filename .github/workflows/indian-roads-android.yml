@@ -13,19 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Unity project archive
-        run: unzip -o IndianRoads_Initial_Unity_Project.zip -d .
-
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.1
-        with:
-          tool-cache: true
-          android: false
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: true
-          swap-storage: false
+      - name: Extract Unity project files
+        run: |
+          unzip -o IndianRoads_Initial_Unity_Project.zip \
+            'Assets/*' \
+            'Packages/*' \
+            'ProjectSettings/*' \
+            -d .
 
       - name: Build Android APK with Unity
         uses: game-ci/unity-builder@v4
@@ -37,6 +31,7 @@ jobs:
           projectPath: .
           targetPlatform: Android
           unityVersion: auto
+          allowDirtyBuild: true
           buildMethod: IndianRoads.Editor.AndroidBuild.Build
 
       - name: Upload APK
